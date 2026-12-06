@@ -32,7 +32,9 @@ namespace Velyra::Image {
         return swizzle;
     }
 
-    __m256i buildSwizzleMask_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const VL_CHANNEL_FORMAT targetFormat) {
+#if defined(VL_IMAGE_HAS_AVX2)
+
+    VL_TARGET_AVX2 __m256i buildSwizzleMask_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const VL_CHANNEL_FORMAT targetFormat) {
         std::array<U8, 32> mask{};
         const std::vector<int> swizzle = defineSwizzle(sourceFormat, targetFormat);
         const U32 sourceChannelCount = getChannelCountFromFormat(sourceFormat);
@@ -64,7 +66,7 @@ namespace Velyra::Image {
         return _mm256_loadu_si256(reinterpret_cast<__m256i const *>(mask.data()));
     }
 
-    __m256i buildAlphaBlendMask_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const VL_CHANNEL_FORMAT targetFormat) {
+    VL_TARGET_AVX2 __m256i buildAlphaBlendMask_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const VL_CHANNEL_FORMAT targetFormat) {
         std::array<uint8_t, 32> mask{};
         const std::vector<int> swizzle = defineSwizzle(sourceFormat, targetFormat);
         const U32 targetChannelCount = getChannelCountFromFormat(targetFormat);
@@ -87,7 +89,7 @@ namespace Velyra::Image {
         return _mm256_loadu_si256(reinterpret_cast<const __m256i*>(mask.data()));
     }
 
-    void convertFormat_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const std::span<const U8> sourceData,
+    VL_TARGET_AVX2 void convertFormat_U8_AVX2(const VL_CHANNEL_FORMAT sourceFormat, const std::span<const U8> sourceData,
         const VL_CHANNEL_FORMAT targetFormat, std::vector<U8> &targetData, const VL_FORMAT_CONVERSION_FILL fillMode) {
 
         const U32 srcStride = getChannelCountFromFormat(sourceFormat);
@@ -164,5 +166,7 @@ namespace Velyra::Image {
             }
         }
     }
+
+#endif
 
 }

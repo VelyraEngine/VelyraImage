@@ -14,6 +14,7 @@ set(VELYRA_IMAGE_HEADERS
     include/VelyraImage/VelyraImage.hpp
 
     src/LoggerNames.hpp
+    src/Simd.hpp
     src/ImageUtils.hpp
     src/ImageU8.hpp
     src/ImageF32.hpp
@@ -51,11 +52,6 @@ target_include_directories(VelyraImage PUBLIC include)
 target_link_libraries(VelyraImage PRIVATE stb_image)
 target_link_libraries(VelyraImage PUBLIC VelyraUtils)
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    # Enable SIMD features
-    target_compile_options(VelyraImage PRIVATE -march=native)
-endif ()
-
 set(VELYRA_IMAGE_TEST_SRC
     test/TypeUtils.hpp
 
@@ -75,11 +71,6 @@ if (BUILD_TESTING)
     target_precompile_headers(TestVelyraImage PRIVATE src/Pch.hpp)
     target_link_libraries(TestVelyraImage PUBLIC stb_image VelyraUtils)
     vl_configure_test_target(TestVelyraImage)
-
-    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        # Enable SIMD features
-        target_compile_options(TestVelyraImage PRIVATE -march=native)
-    endif ()
 endif ()
 
 add_executable(VelyraImageMain main.cpp)

@@ -31,7 +31,9 @@ namespace Velyra::Image::TranslateDataType {
         }
     }
 
-    void translateDataType_AVX2(const std::vector<U8>& source, std::vector<float>& destination) {
+#if defined(VL_IMAGE_HAS_AVX2)
+
+    VL_TARGET_AVX2 void translateDataType_AVX2(const std::vector<U8>& source, std::vector<float>& destination) {
         const Size count = source.size();
         const __m256 scale = _mm256_set1_ps(1.0f / 255.0f);
         
@@ -61,7 +63,7 @@ namespace Velyra::Image::TranslateDataType {
         }
     }
 
-    void translateDataType_AVX2(const std::vector<float>& source, std::vector<U8>& destination) {
+    VL_TARGET_AVX2 void translateDataType_AVX2(const std::vector<float>& source, std::vector<U8>& destination) {
         const Size count = source.size();
         const __m256 zero = _mm256_setzero_ps();
         const __m256 one = _mm256_set1_ps(1.0f);
@@ -108,5 +110,7 @@ namespace Velyra::Image::TranslateDataType {
             destination[i] = static_cast<U8>(value);
         }
     }
+
+#endif
 
 }

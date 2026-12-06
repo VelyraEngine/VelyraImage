@@ -1,0 +1,28 @@
+# Copy to .github/workflows/ubuntu-arm.yml in a Velyra repo that must build on ARM64 (e.g. for a Raspberry Pi), next to
+# ubuntu.yml. It is the Ubuntu workflow on a native ARM64 runner, in its own workflow so it gets its own README badge.
+# All logic lives in the scripts next to this file, so the workflows of all repos stay identical and CI changes reach
+# a repo when its VelyraBuildUtils submodule is updated.
+name: Ubuntu ARM
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    # GitHub's ARM64 runners have no "latest" label, so the version is pinned
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: bash VelyraBuildUtils/ci/install-deps-linux.sh
+
+      - name: Configure
+        run: bash VelyraBuildUtils/ci/configure.sh
+
+      - name: Build
+        run: bash VelyraBuildUtils/ci/build.sh
+
+      - name: Test
+        run: bash VelyraBuildUtils/ci/test.sh
